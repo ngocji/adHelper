@@ -3,6 +3,7 @@ package com.ji.adshelper.biling
 import android.content.Context
 import android.content.SharedPreferences
 import android.widget.Toast
+import androidx.core.content.edit
 
 interface IapHelper {
     fun showPurchaseErrorMessage()
@@ -35,10 +36,10 @@ open class IapHelperImpl(private val context: Context) : IapHelper {
     override fun isItemPurchased(productId: String): Boolean = pref.getBoolean(productId, false)
 
     override fun onProductPurchased(productId: String) {
-        pref.edit().putBoolean(productId, true).apply()
+        pref.edit { putBoolean(productId, true) }
     }
 
     override fun onProductRevoked(productId: String) {
-        pref.edit().putBoolean(productId, false).apply()
+        pref.edit { putBoolean(productId, false) }
     }
 }

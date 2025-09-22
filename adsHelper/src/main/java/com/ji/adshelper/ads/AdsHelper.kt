@@ -7,11 +7,20 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.NonNull
 import androidx.core.os.bundleOf
+import androidx.core.view.isNotEmpty
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import com.google.ads.mediation.admob.AdMobAdapter
-import com.google.android.gms.ads.*
+import com.google.android.gms.ads.AdError
+import com.google.android.gms.ads.AdListener
+import com.google.android.gms.ads.AdLoader
+import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.AdSize
+import com.google.android.gms.ads.AdView
+import com.google.android.gms.ads.FullScreenContentCallback
+import com.google.android.gms.ads.LoadAdError
+import com.google.android.gms.ads.OnUserEarnedRewardListener
 import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 import com.google.android.gms.ads.rewarded.RewardedAd
@@ -137,7 +146,7 @@ object AdsHelper {
             return
         }
 
-        if (viewGroup.childCount > 0) {
+        if (viewGroup.isNotEmpty()) {
             viewGroup.removeAllViews()
         }
 
@@ -146,7 +155,7 @@ object AdsHelper {
         adView.setAdSize(adSize)
         viewGroup.addView(adView)
         adView
-            .adListener = object : com.google.android.gms.ads.AdListener() {
+            .adListener = object : AdListener() {
             override fun onAdFailedToLoad(p0: LoadAdError) {
                 onAdLoadListener?.onAddFailed()
             }
@@ -188,7 +197,8 @@ object AdsHelper {
 
         val context = getContext(target) ?: return
 
-        InterstitialAd.load(context,
+        InterstitialAd.load(
+            context,
             AdsSDK.interstitialId,
             AdRequest.Builder().build(),
             object : InterstitialAdLoadCallback() {
@@ -245,34 +255,6 @@ object AdsHelper {
     }
 
     @JvmStatic
-    @Deprecated("")
-    fun <T> showInterstitialAd(target: T, cacheNew: Boolean, adListener: AdListener?) {
-        val ins = interstitialAdSet[target.hashCode()]
-        if (ins == null) {
-            adListener?.onAdLoadFailed()
-            loadInterstitialAd(target)
-            return
-        }
-        ins.fullScreenContentCallback = object : FullScreenContentCallback() {
-            override fun onAdFailedToShowFullScreenContent(adError: AdError) {
-                super.onAdFailedToShowFullScreenContent(adError)
-                adListener?.onAdLoadFailed()
-                interstitialAdSet.remove(target.hashCode())
-                if (cacheNew) loadInterstitialAd(target)
-            }
-
-            override fun onAdDismissedFullScreenContent() {
-                super.onAdDismissedFullScreenContent()
-                adListener?.onAdRewarded()
-                interstitialAdSet.remove(target.hashCode())
-                if (cacheNew) loadInterstitialAd(target)
-            }
-
-        }
-        ins.show(getActivity(target) ?: return)
-    }
-
-    @JvmStatic
     fun <T> showOneInterstitialAd(key: Context, target: T) {
         showOneInterstitialAd(key = key, target = target, callback = null)
     }
@@ -290,27 +272,6 @@ object AdsHelper {
             override fun onAdDismissedFullScreenContent() {
                 super.onAdDismissedFullScreenContent()
                 callback?.onClose()
-                interstitialAdSet.remove(target.hashCode())
-            }
-
-        }
-        ins.show(getActivity(target) ?: return)
-    }
-
-    @JvmStatic
-    @Deprecated("")
-    fun <T> showOneInterstitialAd(key: Context, target: T, adListener: AdListener?) {
-        val ins = interstitialAdSet[key.hashCode()] ?: return
-        ins.fullScreenContentCallback = object : FullScreenContentCallback() {
-            override fun onAdFailedToShowFullScreenContent(adError: AdError) {
-                super.onAdFailedToShowFullScreenContent(adError)
-                adListener?.onAdLoadFailed()
-                interstitialAdSet.remove(target.hashCode())
-            }
-
-            override fun onAdDismissedFullScreenContent() {
-                super.onAdDismissedFullScreenContent()
-                adListener?.onAdRewarded()
                 interstitialAdSet.remove(target.hashCode())
             }
 
@@ -367,22 +328,6 @@ object AdsHelper {
     }
 
     @JvmStatic
-    @Deprecated("")
-    fun <T> showRewardAd(target: T, cacheNew: Boolean, adListener: AdListener?) {
-        val rewardedAd = rewardAdSet[target.hashCode()]
-        if (rewardedAd == null) {
-            adListener?.onAdLoadFailed()
-            loadRewardAd(target)
-            return
-        }
-        rewardedAd.show(getActivity(target) ?: return, OnUserEarnedRewardListener {
-            adListener?.onAdRewarded()
-            rewardAdSet.remove(target.hashCode())
-            if (cacheNew) loadRewardAd(target)
-        })
-    }
-
-    @JvmStatic
     fun <T> releaseRewardAd(target: T) {
         rewardAdSet.remove(target.hashCode())
     }
@@ -408,14 +353,8 @@ object AdsHelper {
         }
     }
 
-    // endregion
-    abstract class AdListener {
-        abstract fun onAdLoadFailed()
-        abstract fun onAdRewarded()
-    }
-
-    abstract class AdLoadListener {
-        abstract fun onAddFailed()
-        abstract fun onAddLoaded()
+    interface AdLoadListener {
+        fun onAddFailed()
+        fun onAddLoaded()
     }
 }

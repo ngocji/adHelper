@@ -3,12 +3,12 @@ apply plugin: 'kotlin-android'
 //apply plugin: 'com.github.dcendents.android-maven'
 
 android {
-    compileSdkVersion 34
+    compileSdkVersion 35
     namespace("com.ji.adshelper")
 
     defaultConfig {
-        minSdkVersion 21
-        targetSdkVersion 34
+        minSdkVersion 23
+        targetSdkVersion 35
         versionCode 1
         versionName "3.0.9"
 
@@ -38,16 +38,16 @@ android {
 }
 
 dependencies {
-    api 'com.google.android.gms:play-services-ads:23.2.0'
-    api 'com.android.billingclient:billing:7.0.0'
+    api 'com.google.android.gms:play-services-ads:24.6.0'
+    api 'com.android.billingclient:billing:8.0.0'
 
-    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
-    implementation 'com.google.code.gson:gson:2.10.1'
+    implementation 'androidx.constraintlayout:constraintlayout:2.2.1'
+    implementation 'com.google.code.gson:gson:2.13.2'
 
     implementation "androidx.lifecycle:lifecycle-runtime-ktx:2.8.3"
     implementation "androidx.core:core-ktx:1.13.1"
     implementation 'androidx.lifecycle:lifecycle-process:2.8.3'
-    implementation("com.google.android.ump:user-messaging-platform:2.2.0")
+    implementation("com.google.android.ump:user-messaging-platform:3.2.0")
 
 }
 

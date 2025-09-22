@@ -57,7 +57,7 @@ object ConsentInfo {
                     } else {
                         ConsentDebugSettings
                             .DebugGeography
-                            .DEBUG_GEOGRAPHY_NOT_EEA
+                            .DEBUG_GEOGRAPHY_DISABLED
                     }
                 )
                 .addTestDeviceHashedId(testDeviceHashedId.orEmpty())

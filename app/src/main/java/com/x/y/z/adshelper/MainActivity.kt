@@ -15,7 +15,7 @@ class MainActivity : AppCompatActivity() {
         if (!isCheck) {
             isCheck = true
             OpenAdsHelper.getInstance()
-                ?.setAdListener(object : OnAdListener() {
+                ?.setAdListener(object : OnAdListener {
                     override fun onAdLoaded() {
                         super.onAdLoaded()
                         Log.e("Ads", "onAdLoaded")

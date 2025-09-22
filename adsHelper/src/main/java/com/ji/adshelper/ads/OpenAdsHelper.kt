@@ -79,45 +79,6 @@ class OpenAdsHelper(
             })
     }
 
-    @Deprecated("use @fetch")
-    fun fetchAd(onAdListener: OnAdListener? = null) {
-        // Fetch a new ad if we are not fetching them and there is no loaded ad available.
-        if (AdsSDK.needRequireConsent && !ConsentInfo.isAcceptedConsent()) {
-            onAdListener?.onAdLoadFailed(-1)
-            return
-        }
-
-        if (isAdAvailable) {
-            onAdListener?.onAdLoaded()
-            return
-        }
-
-        if (isLoadingAd) {
-            onAdListener?.onAdLoading()
-            return
-        }
-
-        isLoadingAd = true
-        val request = AdRequest.Builder().build()
-        AppOpenAd.load(
-            application,
-            AdsSDK.openAdId,
-            request,
-            AppOpenAd.APP_OPEN_AD_ORIENTATION_PORTRAIT,
-            object : AppOpenAdLoadCallback() {
-                override fun onAdLoaded(appOpenAd: AppOpenAd) {
-                    this@OpenAdsHelper.appOpenAd = appOpenAd
-                    isLoadingAd = false
-                    onAdListener?.onAdLoaded()
-                }
-
-                override fun onAdFailedToLoad(loadAdError: LoadAdError) {
-                    isLoadingAd = false
-                    onAdListener?.onAdLoadFailed(loadAdError.code)
-                }
-            })
-    }
-
     fun show(callback: OnAdCloseListener? = null) {
         // Show ad if an ad is available and no open ad is showing currently
         if (!isShowingAd && isAdAvailable) {
@@ -141,35 +102,6 @@ class OpenAdsHelper(
         } else {
             callback?.onClose()
             fetch()
-        }
-    }
-
-    @Deprecated("use @show")
-    fun showAdIfAvailable(adListener: OnAdListener? = null) {
-        // Show ad if an ad is available and no open ad is showing currently
-        if (!isShowingAd && isAdAvailable) {
-            val fullScreenContentCallback: FullScreenContentCallback =
-                object : FullScreenContentCallback() {
-                    override fun onAdDismissedFullScreenContent() {
-                        appOpenAd = null
-                        isShowingAd = false
-                        fetchAd()
-                        adListener?.onAdClosed()
-                    }
-
-                    override fun onAdFailedToShowFullScreenContent(adError: AdError) {
-                        adListener?.onAdLoadFailed(adError.code)
-                    }
-
-                    override fun onAdShowedFullScreenContent() {
-                        isShowingAd = true
-                    }
-                }
-            appOpenAd?.fullScreenContentCallback = fullScreenContentCallback
-            appOpenAd?.show(currentActivity ?: return)
-        } else {
-            //fetch a new ad if needed
-            fetchAd(adListener)
         }
     }
 
@@ -208,11 +140,7 @@ class OpenAdsHelper(
             }
 
             if (validShowAds != null && validShowAds?.invoke(currentActivity) == false) return
-            if (targetVersion > 0) {
-                show()
-            } else {
-                showAdIfAvailable()
-            }
+            show()
         }
     }
 

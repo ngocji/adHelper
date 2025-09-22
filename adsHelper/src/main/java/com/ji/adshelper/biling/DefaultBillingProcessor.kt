@@ -12,16 +12,16 @@ import com.ji.adshelper.biling.entities.DataWrappers
 import com.ji.adshelper.biling.entities.ProductType
 import com.ji.adshelper.biling.extension.toMap
 import com.ji.adshelper.biling.listener.BillingServiceListener
-import com.ji.adshelper.biling.listener.IPurchaseLiveEvent
 import com.ji.adshelper.biling.listener.OnRestoreListener
 import com.ji.adshelper.biling.utils.BillingUtils
+import kotlinx.coroutines.flow.MutableSharedFlow
 import java.util.Calendar
 
 @Suppress("MemberVisibilityCanBePrivate")
 object DefaultBillingProcessor : BillingServiceListener {
     private lateinit var iapHelper: IapHelper
     private var onRestoreListener: OnRestoreListener? = null
-    val eventPurchaseSuccess = IPurchaseLiveEvent<DataWrappers.PurchaseInfo>()
+    val eventPurchaseSuccess = MutableSharedFlow<DataWrappers.PurchaseInfo>(replay = 1)
 
     fun init(
         app: Application,
@@ -165,7 +165,7 @@ object DefaultBillingProcessor : BillingServiceListener {
     override fun onProductPurchased(purchaseInfo: DataWrappers.PurchaseInfo) {
         savePrefIfNeed(purchaseInfo)
         iapHelper.showPurchaseSuccessMessage()
-        eventPurchaseSuccess.postValue(purchaseInfo)
+        eventPurchaseSuccess.tryEmit(purchaseInfo)
     }
 
     override fun onProductRestored(purchaseInfo: DataWrappers.PurchaseInfo) {
@@ -178,6 +178,6 @@ object DefaultBillingProcessor : BillingServiceListener {
         revokedSubPrdIds.forEach { iapHelper.onProductRevoked(it) }
 
         savePrefIfNeed(purchaseInfo)
-        eventPurchaseSuccess.postValue(purchaseInfo)
+        eventPurchaseSuccess.tryEmit(purchaseInfo)
     }
 }

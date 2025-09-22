@@ -3,7 +3,6 @@ package com.ji.adshelper.biling
 import android.app.Activity
 import android.app.Application
 import android.content.Intent
-import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import androidx.annotation.WorkerThread
@@ -31,6 +30,7 @@ import com.ji.adshelper.biling.listener.BillingServiceListener
 import java.util.Timer
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.Executors
+import androidx.core.net.toUri
 
 object BillingService {
     private const val TAG = "BillingService"
@@ -85,7 +85,7 @@ object BillingService {
             Timer("$TAG: $responseCode $debugMessage")
             when {
                 billingResult.isOk() -> {
-                    productDetailsList.forEach { item ->
+                    productDetailsList.productDetailsList.forEach { item ->
                         productDetailsMap[item.productId] = item
                     }
 
@@ -302,10 +302,10 @@ object BillingService {
             val subscriptionUrl = ("http://play.google.com/store/account/subscriptions"
                     + "?package=" + activity.packageName
                     + "&sku=" + productId)
-            intent.data = Uri.parse(subscriptionUrl)
+            intent.data = subscriptionUrl.toUri()
             activity.startActivity(intent)
             activity.finish()
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             Timer("$TAG: Unsubscribing failed.")
         }
     }

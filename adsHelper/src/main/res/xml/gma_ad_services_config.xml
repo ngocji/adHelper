@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ad_services_config xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="ResourceName">
+    <!-- Disable or enable the GMA SDK’s use of Ad Services -->
+    <ad_services enabled="true"/>
+</ad_services_config>
